@@ -35,7 +35,7 @@ public class RestaurantesFragment extends Fragment {
         restaurantList.add(new Place(
                 "Can Culleretes",
                 "Restaurante histórico de cocina tradicional catalana en pleno centro de Barcelona.",
-                R.drawable.ic_launcher_foreground,
+                R.drawable.can_culleretes,
                 "Carrer d'en Quintana 5, Barcelona",
                 "+34 933 173 022",
                 "info@canculleretes.com",
@@ -45,7 +45,7 @@ public class RestaurantesFragment extends Fragment {
         restaurantList.add(new Place(
                 "7 Portes",
                 "Clásico restaurante con más de un siglo de historia, especializado en arroces y platos tradicionales.",
-                R.drawable.ic_launcher_foreground,
+                R.drawable.portes,
                 "Passeig d'Isabel II 14, Barcelona",
                 "+34 933 193 033",
                 "reservas@7portes.com",

@@ -35,7 +35,7 @@ public class OcioFragment extends Fragment {
         leisureList.add(new Place(
                 "L'Aquàrium de Barcelona",
                 "Acuario mediterráneo con grandes tanques y túnel submarino en el Port Vell.",
-                R.drawable.ic_launcher_foreground,
+                R.drawable.aquarium_barcelona,
                 "Moll d'Espanya del Port Vell, Barcelona",
                 "+34 932 217 474",
                 "info@aquariumbarcelona.com",
@@ -45,7 +45,7 @@ public class OcioFragment extends Fragment {
         leisureList.add(new Place(
                 "Telefèric de Montjuïc",
                 "Teleférico con vistas panorámicas sobre la ciudad y el puerto hasta el castillo de Montjuïc.",
-                R.drawable.ic_launcher_foreground,
+                R.drawable.teleferico_montjuic,
                 "Avinguda de Miramar 30, Barcelona",
                 "+34 932 564 430",
                 "informacioturisme@barcelonaturisme.com",

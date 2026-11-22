@@ -16,7 +16,7 @@
             android:id="@+id/toolbarDetail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorPrimary"
+            android:background="#1565C0"
             app:navigationIcon="?attr/homeAsUpIndicator"
             app:navigationIconTint="@android:color/white"
             app:title="Detalle"
@@ -100,9 +100,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="3dp"
                 android:layout_weight="1"
+                android:backgroundTint="#1565C0"
                 android:maxLines="1"
                 android:paddingHorizontal="4dp"
                 android:text="Cómo llegar"
+                android:textColor="@android:color/white"
                 android:textSize="12sp" />
 
             <Button
@@ -111,9 +113,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
+                android:backgroundTint="#1565C0"
                 android:maxLines="1"
                 android:paddingHorizontal="4dp"
                 android:text="Llamar"
+                android:textColor="@android:color/white"
                 android:textSize="12sp" />
 
             <Button
@@ -122,9 +126,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
+                android:backgroundTint="#1565C0"
                 android:maxLines="1"
                 android:paddingHorizontal="4dp"
                 android:text="Web"
+                android:textColor="@android:color/white"
                 android:textSize="12sp" />
 
             <Button
@@ -133,9 +139,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="3dp"
                 android:layout_weight="1"
+                android:backgroundTint="#1565C0"
                 android:maxLines="1"
                 android:paddingHorizontal="4dp"
                 android:text="Compartir"
+                android:textColor="@android:color/white"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
