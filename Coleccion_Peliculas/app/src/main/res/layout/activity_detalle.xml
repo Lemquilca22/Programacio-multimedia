@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/ivDetallePoster"
+        android:layout_width="150dp"
+        android:layout_height="210dp"
+        android:layout_margin="16dp"
+        android:layout_marginTop="24dp"
+        android:scaleType="centerCrop"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/poster_dark_knight" />
+
+    <TextView
+        android:id="@+id/tvDetalleTitulo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:text="The dark knight"
+        android:textSize="24sp"
+        app:layout_constraintStart_toEndOf="@+id/ivDetallePoster"
+        app:layout_constraintTop_toTopOf="@+id/ivDetallePoster" />
+
+    <TextView
+        android:id="@+id/tvDetalleAnio"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Año: 2010"
+        app:layout_constraintStart_toStartOf="@+id/tvDetalleTitulo"
+        app:layout_constraintTop_toBottomOf="@+id/tvDetalleTitulo" />
+
+    <TextView
+        android:id="@+id/tvDetalleDuracion"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Duración: 148 min"
+        app:layout_constraintStart_toStartOf="@+id/tvDetalleAnio"
+        app:layout_constraintTop_toBottomOf="@+id/tvDetalleAnio" />
+
+    <TextView
+        android:id="@+id/tvDetalleGenero"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Genero: Cinencia y ficción"
+        app:layout_constraintStart_toStartOf="@+id/tvDetalleDuracion"
+        app:layout_constraintTop_toBottomOf="@+id/tvDetalleDuracion" />
+
+    <TextView
+        android:id="@+id/tvDetallePuntuacion"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="8.8 / 10"
+        app:layout_constraintStart_toStartOf="@+id/tvDetalleGenero"
+        app:layout_constraintTop_toBottomOf="@+id/tvDetalleGenero" />
+
+    <TextView
+        android:id="@+id/tvDetalleSinopsis"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="16dp"
+        android:padding="2dp"
+        android:text="El señor de la  noche"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/ivDetallePoster" />
+</androidx.constraintlayout.widget.ConstraintLayout>

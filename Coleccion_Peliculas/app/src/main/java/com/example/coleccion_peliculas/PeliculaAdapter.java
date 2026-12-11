@@ -2,6 +2,8 @@ package com.example.coleccion_peliculas;
 import java.util.ArrayList;
 import java.util.Locale;
 
+import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +12,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.bumptech.glide.Glide;
 
 public class PeliculaAdapter extends RecyclerView.Adapter<PeliculaAdapter.PeliculaViewHolder> {
     private final ArrayList<Pelicula> listaPeliculas;
@@ -28,16 +32,37 @@ public class PeliculaAdapter extends RecyclerView.Adapter<PeliculaAdapter.Pelicu
 
     //Bind = Enlazar
     //El onCreateViewHolder ha creado la ficha en "Blanco"
-    //El onBindHolder lo que hace es rellenar esa ficha con los datos de la pelicula
+    //El onBindHolder lo que hace es rellenar esa ficha con los datos de la película
     @Override
     public void onBindViewHolder(@NonNull PeliculaAdapter.PeliculaViewHolder holder, int position) {
         Pelicula pelicula = listaPeliculas.get(position);
         // Toma la pelicula según la posición que está en el ArrayList || Notas para entender
+        // Va recorriendo una a una estas listas hasta que están todas las tarjetas llenas
 
-        holder.ivPoster.setImageResource(pelicula.getPoster());
+        // si tengo una imagen de galería la carga Glide, si no el drawable de siempre
+        // (Modificación después de comentario en clase 11/12)
+        if (pelicula.getPosterUri() != null) {
+            Glide.with(holder.itemView.getContext())
+                    .load(pelicula.getPosterUri())
+                    .placeholder(R.drawable.ic_launcher_foreground)
+                    .into(holder.ivPoster);
+        } else {
+            // Limpiar Glide: el RecyclerView reutiliza filas y podría salir la imagen de otra peli
+            Glide.with(holder.itemView.getContext()).clear(holder.ivPoster);
+            holder.ivPoster.setImageResource(pelicula.getPoster());
+        }
+
         holder.tvTitulo.setText(pelicula.getTitulo());
         holder.tvAnio.setText(String.valueOf(pelicula.getAnio()));
         holder.tvPuntuacion.setText(String.format(Locale.getDefault(), "%.1f / 10", pelicula.getPuntuacion()));
+
+        //Esta parte viene a ser la fila (Todo lo que va dentro del constraintLayout)
+        holder.itemView.setOnClickListener(v -> {
+            Context context = v.getContext();
+            Intent intent = new Intent(context, DetalleActivity.class);
+            intent.putExtra(DetalleActivity.EXTRA_PELICULA, pelicula);
+            context.startActivity(intent);
+        });
     }
 
     @Override

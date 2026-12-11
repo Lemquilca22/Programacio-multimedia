@@ -1,9 +1,12 @@
 package com.example.coleccion_peliculas;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -11,12 +14,30 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
 import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
     private ArrayList<Pelicula> listaPeliculas;
     private RecyclerView recyclerPeliculas;
     private PeliculaAdapter adapter;
+    private final ActivityResultLauncher<Intent> formularioLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            //La diferencia de este con el que está en PeliculaAdapter es que
+            // abre un activity pero espera un resultado
+            result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    Pelicula nuevaPelicula = (Pelicula) result.getData()
+                            .getSerializableExtra(FormularioActivity.EXTRA_NUEVA_PELICULA);
+                    if (nuevaPelicula != null) {
+                        listaPeliculas.add(nuevaPelicula);
+                        adapter.notifyItemInserted(listaPeliculas.size() - 1);
+                        recyclerPeliculas.scrollToPosition(listaPeliculas.size() - 1);
+                    }
+                }
+            }
+    );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,6 +55,12 @@ public class MainActivity extends AppCompatActivity {
         recyclerPeliculas.setLayoutManager(new LinearLayoutManager(this));
         adapter = new PeliculaAdapter(listaPeliculas);
         recyclerPeliculas.setAdapter(adapter);
+
+        FloatingActionButton fabAgregar = findViewById(R.id.fabAgregar);
+        fabAgregar.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, FormularioActivity.class);
+            formularioLauncher.launch(intent);//Manda el viaje a traves del recepcionsita
+        });
     }
     private void cargarPeliculas() {
         listaPeliculas = new ArrayList<>();
