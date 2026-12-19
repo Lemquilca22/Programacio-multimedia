@@ -21,6 +21,6 @@ interface JuegoDao {
     suspend fun borrar(juego: Juego)
     //Este es el unico que lleva query porque es una consulta que quiero hacer manualmente
     //Room ya tiene los suyos por default.
-    @Query("SELECT * FROM juegos ORDER BY titulo ASC")
+    @Query("SELECT * FROM juegos")
     suspend fun obtenerTodos(): List<Juego>
 }

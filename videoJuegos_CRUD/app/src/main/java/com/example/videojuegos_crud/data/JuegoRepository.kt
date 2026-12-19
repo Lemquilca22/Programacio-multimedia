@@ -10,6 +10,7 @@ class JuegoRepository(context: Context) {
     private val dao = AppDatabase.getInstance(context).juegoDao()
     //Es necesario el AppDatabase_Impl para que funcione el DAO
     //Ese".juegoDao" hace que se genere el DAO o el juegoDao_Impl que es el que hace las funciones reales
+    private val prefs = Preferencias(context)
 
 
     suspend fun insertar(juego: Juego) = dao.insertar(juego)
@@ -18,5 +19,8 @@ class JuegoRepository(context: Context) {
 
     suspend fun borrar(juego: Juego) = dao.borrar(juego)
 
-    suspend fun obtenerTodos(): List<Juego> = dao.obtenerTodos()
+    suspend fun obtenerTodos(): List<Juego>{
+        val lista = dao.obtenerTodos()
+        return if (prefs.ordenPorTitulo) lista.sortedBy { it.titulo } else lista
+    }
 }
