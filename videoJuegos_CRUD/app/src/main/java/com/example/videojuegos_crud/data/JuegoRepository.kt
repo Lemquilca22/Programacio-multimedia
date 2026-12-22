@@ -23,4 +23,17 @@ class JuegoRepository(context: Context) {
         val lista = dao.obtenerTodos()
         return if (prefs.ordenPorTitulo) lista.sortedBy { it.titulo } else lista
     }
+    suspend fun buscarEnApi(query: String): List<Juego> {//Recibe el texto a buscar y devuelve una lista de Juego
+        return RetrofitClient.api.obtenerJuegos()
+            .filter { it.title.contains(query, ignoreCase = true) }
+            .map {//convierte cada juego en formato de la API en un Juego que se puede guardar en la BD
+                Juego(
+                    titulo = it.title,
+                    fechaLanzamiento = it.releaseDate,
+                    imagenUrl = it.thumbnail,
+                    descripcion = it.shortDescription,
+                    plataforma = it.platform
+                )
+            }
+    }
 }

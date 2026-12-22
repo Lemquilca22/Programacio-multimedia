@@ -1,12 +1,16 @@
 package com.example.videojuegos_crud
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -48,6 +52,10 @@ fun MainScreen(repository: JuegoRepository, prefs: Preferencias) {
     var juegos by remember { mutableStateOf<List<Juego>>(emptyList()) }
     var ordenPorTitulo by remember { mutableStateOf(prefs.ordenPorTitulo) }
     var juegoAEliminar by remember { mutableStateOf<Juego?>(null) }
+    // NUEVO: controla si el diálogo de búsqueda en API está abierto
+    var mostrarBuscar by remember { mutableStateOf(false) }
+    // NUEVO: guarda el juego que se está editando (null = no hay edición)
+    var juegoEditar by remember { mutableStateOf<Juego?>(null) }
 
     fun recargar() {
         scope.launch {
@@ -67,7 +75,8 @@ fun MainScreen(repository: JuegoRepository, prefs: Preferencias) {
         },
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                // Aquí conectaremos la búsqueda en la API en el siguiente paso
+                //Al hacer click se abre BuscarJuegoDialog
+                mostrarBuscar = true // abre el diálogo de búsqueda en la API
             }) {
                 Icon(Icons.Default.Add, contentDescription = "Añadir")
             }
@@ -84,8 +93,10 @@ fun MainScreen(repository: JuegoRepository, prefs: Preferencias) {
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Ordenar por título", modifier = Modifier.weight(1f))
+                Text("Ordenar por título", modifier = Modifier.weight(1f))//Ocupa todo el sobrante de la fila
                 Switch(
+                    //Aquí se ve el estado, si está activo o no
+                    //Si se activa se aplican las preferencias
                     checked = ordenPorTitulo,
                     onCheckedChange = { activado ->
                         ordenPorTitulo = activado
@@ -95,17 +106,19 @@ fun MainScreen(repository: JuegoRepository, prefs: Preferencias) {
             }
 
             if (juegos.isEmpty()) {
-                Box(
+                Box(//Es un contenedor
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Text("No hay juegos guardados")
                 }
-            } else {
+            } else {//LazyColumn se comporta como Recycler view
+                //Solo dibuja las filas visibles, o sea las que caben en una pantalla antes de hacer scroll
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(juegos, key = { it.id }) { juego ->
-                        JuegoItem(
+                        JuegoItem(//dibuja una fila de la lista(Juego)
                             juego = juego,
+                            onClick = { juegoEditar = juego }, // NUEVO: al pulsar fila se abre edición
                             onBorrar = { juegoAEliminar = juego }
                         )
                     }
@@ -114,12 +127,13 @@ fun MainScreen(repository: JuegoRepository, prefs: Preferencias) {
         }
     }
 
-    juegoAEliminar?.let { juego ->
+    juegoAEliminar?.let { juego ->//Es una condicional para abrir el dialogo (Texto)
+
         AlertDialog(
-            onDismissRequest = { juegoAEliminar = null },
+            onDismissRequest = { juegoAEliminar = null },//Lo que pasa si tocamos fuera del texto o cerrar
             title = { Text("Borrar juego") },
             text = { Text("¿Seguro que quieres borrar \"${juego.titulo}\"?") },
-            confirmButton = {
+            confirmButton = {//Lanza una corrutina ::D
                 TextButton(onClick = {
                     scope.launch {
                         repository.borrar(juego)
@@ -128,19 +142,48 @@ fun MainScreen(repository: JuegoRepository, prefs: Preferencias) {
                     }
                 }) { Text("Borrar") }
             },
-            dismissButton = {
+            dismissButton = {//Cancela y cierra el dialogo
                 TextButton(onClick = { juegoAEliminar = null }) { Text("Cancelar") }
             }
         )
     }
+
+
+    if (mostrarBuscar) {
+        BuscarJuegoDialog(
+            repository = repository,
+            onDismiss = { mostrarBuscar = false }, // cierra sin guardar
+            onGuardado = {
+                mostrarBuscar = false
+                recargar() // recarga la lista para ver el juego nuevo
+            }
+        )
+    }
+
+
+    juegoEditar?.let { juego ->
+        EditarJuegoDialog(
+            juego = juego,
+            onDismiss = { juegoEditar = null },
+            onGuardar = { actualizado ->
+                scope.launch {
+                    repository.actualizar(actualizado)
+                    juegoEditar = null
+                    recargar()
+                }
+            }
+        )
+    }
+
 }
 
 @Composable
-fun JuegoItem(juego: Juego, onBorrar: () -> Unit) {
-    Card(
+fun JuegoItem(juego: Juego, onClick: () -> Unit, onBorrar: () -> Unit) {
+    Card(//Tarjeta
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 6.dp)
+            .clickable { onClick() } //toda la tarjeta es pulsable para editar
     ) {
         Row(
             modifier = Modifier
@@ -148,17 +191,18 @@ fun JuegoItem(juego: Juego, onBorrar: () -> Unit) {
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AsyncImage(
+            AsyncImage(//Libreria para cargar imagenes y pintarlas
                 model = juego.imagenUrl,
                 contentDescription = juego.titulo,
                 modifier = Modifier.size(72.dp),
                 contentScale = ContentScale.Crop
             )
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(12.dp))//Espacio en blanco entre elementos
             Column(modifier = Modifier.weight(1f)) {
                 Text(juego.titulo, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "${juego.fechaLanzamiento.take(4)} · ${juego.plataforma}",
+                    "${juego.fechaLanzamiento.take(4)} · ${juego.plataforma}",//Toma 4 primeros caracteres
+                    //SOLO para tomar el año
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -167,4 +211,115 @@ fun JuegoItem(juego: Juego, onBorrar: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+fun BuscarJuegoDialog(
+    repository: JuegoRepository,
+    onDismiss: () -> Unit,
+    onGuardado: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    var texto by remember { mutableStateOf("") }
+    var resultados by remember { mutableStateOf<List<Juego>>(emptyList()) }
+    var buscando by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Buscar juego en API") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = texto,
+                    onValueChange = { texto = it },
+                    label = { Text("Título") },
+                    singleLine = true
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    //Boton para actualizar resultados
+                    onClick = {
+                        scope.launch {
+                            buscando = true
+                            resultados = repository.buscarEnApi(texto)
+                            Log.d("API_DEBUG", "Resultados para '$texto': ${resultados.size}")
+                            buscando = false
+                        }
+                    },
+                    enabled = texto.isNotBlank() && !buscando
+                ) { Text(if (buscando) "Buscando..." else "Buscar") }
+                var buscado by remember { mutableStateOf(false) } //sabemos si ya se buscó al menos una vez
+                LazyColumn(modifier = Modifier.heightIn(max = 250.dp)) {
+                    items(resultados, key = { it.titulo }) { juego ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    scope.launch {
+                                        repository.insertar(juego) // guarda en Room
+                                        onGuardado()
+                                    }
+                                }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            AsyncImage(
+                                model = juego.imagenUrl,
+                                contentDescription = null,
+                                modifier = Modifier.size(48.dp),
+                                contentScale = ContentScale.Crop
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(juego.titulo, modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cerrar") }
+        }
+    )
+}
+
+@Composable
+fun EditarJuegoDialog(
+    juego: Juego,
+    onDismiss: () -> Unit,
+    onGuardar: (Juego) -> Unit
+) {
+    var titulo by remember { mutableStateOf(juego.titulo) }
+    var fecha by remember { mutableStateOf(juego.fechaLanzamiento) }
+    var plataforma by remember { mutableStateOf(juego.plataforma) }
+    var descripcion by remember { mutableStateOf(juego.descripcion) }
+    var imagenUrl by remember { mutableStateOf(juego.imagenUrl) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Editar juego") },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedTextField(titulo, { titulo = it }, label = { Text("Título") })
+                OutlinedTextField(fecha, { fecha = it }, label = { Text("Fecha lanzamiento") })
+                OutlinedTextField(plataforma, { plataforma = it }, label = { Text("Plataforma") })
+                OutlinedTextField(descripcion, { descripcion = it }, label = { Text("Descripción") })
+                OutlinedTextField(imagenUrl, { imagenUrl = it }, label = { Text("URL imagen") })
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onGuardar(juego.copy(//Crea una copia del Juego con los cambios que es necesario para el update
+                    titulo = titulo,
+                    fechaLanzamiento = fecha,
+                    plataforma = plataforma,
+                    descripcion = descripcion,
+                    imagenUrl = imagenUrl
+                ))
+            }) { Text("Guardar") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancelar") }
+        }
+    )
 }
