@@ -55,12 +55,13 @@ fun MainScreen(repository: JuegoRepository, prefs: Preferencias) {
             juegos = repository.obtenerTodos()
         }
     }
+    //Lanza una rutina y la activa = cargar la lista y redibujar la UI
     //Me quede aquí
     LaunchedEffect(ordenPorTitulo) {
         recargar()
     }
 
-    Scaffold(
+    Scaffold( //Plantilla de una pantalla (lo vi en UIX)
         topBar = {
             TopAppBar(title = { Text("Videojuegos CRUD") })
         },
@@ -71,10 +72,10 @@ fun MainScreen(repository: JuegoRepository, prefs: Preferencias) {
                 Icon(Icons.Default.Add, contentDescription = "Añadir")
             }
         }
-    ) { innerPadding ->
+    ) { innerPadding -> //Margenes aplicados a mi content
         Column(
-            modifier = Modifier
-                .fillMaxSize()
+            modifier = Modifier//width y Height en vez de match_parent
+                .fillMaxSize()//Ocupar todo el espacio disponible
                 .padding(innerPadding)
         ) {
             Row(
